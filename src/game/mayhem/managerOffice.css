@@ -416,6 +416,7 @@
 /* Night starter: zoom onto the desk console; its plug socket sits on the CRT's right side. */
 .mo-stage { --mo-console-zoom: 1.7; --mo-console-zoom-compensation: 0.588235294; transition: transform 0.45s cubic-bezier(.3,.9,.4,1); transform-origin: 50% 78%; }
 .mo-stage.mo-zoom-console { transform: scale(var(--mo-console-zoom)); }
+.mo-stage.mo-dead { transform: none; transition: none; animation: none; translate: none; }
 .mo-stage.mo-zoom-console .mo-console-overlay { transform: scale(var(--mo-console-zoom-compensation)); transform-origin: 50% 78%; }
 .mo-desk-socket { position: absolute; left: 64.5%; top: 22%; width: 3.2%; aspect-ratio: 1; border-radius: 50%; background: hsl(var(--select-black)); border: 3px solid hsl(0 0% 40%); display: flex; justify-content: center; align-items: center; gap: 18%; pointer-events: none; }
 .mo-desk-socket b { width: 14%; height: 42%; background: hsl(0 0% 60%); }

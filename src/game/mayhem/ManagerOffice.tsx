@@ -504,7 +504,7 @@ function OfficeRoom({ onExit, onRestart }: { onExit: () => void; onRestart: () =
   const [hp, setHp] = useState(50);
   const [tipOpen, setTipOpen] = useState(false);
   const [taskOpen, setTaskOpen] = useState(true); // Task 1 is the first thing the player does
-  const consoleTaskActive = taskOpen && !consoleProg.done;
+  const consoleTaskActive = !dead && taskOpen && !consoleProg.done;
   const consoleFocusRef = useRef(consoleTaskActive); consoleFocusRef.current = consoleTaskActive;
   const deskSocketRef = useRef<HTMLDivElement>(null);
   const [deskPlugged, setDeskPlugged] = useState(false);
@@ -917,7 +917,7 @@ function OfficeRoom({ onExit, onRestart }: { onExit: () => void; onRestart: () =
     + anyDroidBAnchor.y * 553 * anyDroidBScale;
 
   return (
-    <div ref={stageRef} className={`mo-stage${consoleTaskActive ? " mo-zoom-console" : ""}`} style={{ perspective: `${P}px` }} onPointerDown={onStagePointer}>
+    <div ref={stageRef} className={`mo-stage${dead ? " mo-dead" : consoleTaskActive ? " mo-zoom-console" : ""}`} style={{ perspective: `${P}px` }} onPointerDown={onStagePointer}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true"><filter id="mo-ink-wobble"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3" /></filter></svg>
       <div ref={worldRef} className="mo-world">
         {/* LEFT: door */}
