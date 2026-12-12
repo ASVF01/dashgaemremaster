@@ -25,9 +25,11 @@ import roaringKnightImg from "@/assets/roaring_knight_titlecard.png";
 import celestialMarathonEmblem from "@/assets/celestial-marathon-emblem.png";
 import TitleScreen from "@/game/TitleScreen";
 import PlatformerSelect from "@/game/PlatformerSelect";
+import CustomNightMenu from "@/game/custom-night/CustomNightMenu";
+import { initialAggression } from "@/game/custom-night/rules";
 
 
-export type MenuView = "title" | "modes" | "platformer" | "survival" | "irrelevant" | "starvanisher" | "soundtrack" | "settings" | "credits" | "xtraz" | "howto";
+export type MenuView = "title" | "modes" | "platformer" | "survival" | "custom-night" | "irrelevant" | "starvanisher" | "soundtrack" | "settings" | "credits" | "xtraz" | "howto";
 
 interface Props {
   dark: boolean;
@@ -43,6 +45,7 @@ interface Props {
 const BACK_TARGET: Record<MenuView, MenuView> = {
   title: "title", modes: "title", settings: "title", credits: "title", xtraz: "title",
   platformer: "modes", survival: "modes", irrelevant: "modes",
+  "custom-night": "survival",
   starvanisher: "irrelevant", soundtrack: "xtraz", howto: "platformer",
 };
 
@@ -57,11 +60,13 @@ export default function MainMenu({ onPlay, dark, onToggleDark, altTutorialPrompt
   const [charSelectOpen, setCharSelectOpen] = useState(false);
   const [bestiaryOpen, setBestiaryOpen] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
+  const [customLevels, setCustomLevels] = useState(initialAggression);
   const prevViewRef = useRef<MenuView>("title");
 
   useEffect(() => {
     const prev = prevViewRef.current;
-    if (view === "survival" && prev !== "survival") { unlockAudio(); stopBgm(); playMayhemBgm(); }
+    if (view === "custom-night") { stopBgm(); }
+    else if (view === "survival" && prev !== "survival") { unlockAudio(); stopBgm(); playMayhemBgm(); }
     else if (prev === "survival" && view !== "survival") { unlockAudio(); stopBgm(); playMenuBgm(); }
     prevViewRef.current = view;
   }, [view]);
@@ -81,7 +86,8 @@ export default function MainMenu({ onPlay, dark, onToggleDark, altTutorialPrompt
         onCharacter={() => overlay(setCharSelectOpen)}
         onSettings={() => go("settings")} onCredits={() => go("credits")} onExtras={() => go("xtraz")}
         onIrrelevant={() => go("irrelevant")} onPlatformer={() => go("platformer")} onSurvival={() => go("survival")} />}
-      {!onTitle && createPortal(
+      {view === "custom-night" && createPortal(<CustomNightMenu levels={customLevels} onChange={setCustomLevels} onBack={() => { sfx.menuBack(); go("survival"); }} />, document.body)}
+      {!onTitle && view !== "custom-night" && createPortal(
         <section className="authored-panel" aria-label={VIEW_TITLE[view]}>
           <Button variant="ghost" className="authored-back" onClick={back}><ChevronLeft /> Back</Button>
           <div className="authored-panel-head"><h2 className="authored-panel-title">{VIEW_TITLE[view]}</h2></div>
@@ -90,7 +96,7 @@ export default function MainMenu({ onPlay, dark, onToggleDark, altTutorialPrompt
             <div className="authored-choice-grid mt-5">{command("HOW TO PLAY", () => go("howto"))}</div>
           </>}
           {view === "howto" && <div className="authored-panel-body paper"><TutorialTab onStartTutorial={() => handlePlay("tutorial")} altTutorialPrompt={altTutorialPrompt} onPlayAsAlternate={onPlayAsAlternate} /></div>}
-          {view === "survival" && <div className="authored-panel-body"><HellPreview onCommence={onCommenceMayhem} onContinue={onContinueMayhem} /></div>}
+          {view === "survival" && <div className="authored-panel-body"><HellPreview onCommence={onCommenceMayhem} onContinue={onContinueMayhem} onCustomNight={() => go("custom-night")} /></div>}
           {view === "irrelevant" && <div className="authored-choice-grid">
             {command("STAR VANISHER", () => go("starvanisher"))}
           </div>}
@@ -125,7 +131,7 @@ export default function MainMenu({ onPlay, dark, onToggleDark, altTutorialPrompt
   );
 }
 
-function HellPreview({ onCommence, onContinue }: { onCommence?: () => void; onContinue?: () => void }) {
+function HellPreview({ onCommence, onContinue, onCustomNight }: { onCommence?: () => void; onContinue?: () => void; onCustomNight: () => void }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [checkpoint] = useState(getMayhemCheckpoint);
   const savedNight = useState(getMayhemNight)[0];
@@ -163,6 +169,9 @@ function HellPreview({ onCommence, onContinue }: { onCommence?: () => void; onCo
               className="mayhem-menu-button mayhem-menu-primary"
             >
               COMMENCE
+            </button>
+            <button type="button" onClick={() => { sfx.menuConfirm(); onCustomNight(); }} onMouseEnter={() => sfx.menuHover()} className="mayhem-menu-button">
+              CUSTOM NIGHT
             </button>
             <button
               type="button"

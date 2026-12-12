@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Add Custom Night SPHLS sub-tab, four-column scrolling roster, supplied portrait stages, 0–35 controls (neutral portraits from 6) and synchronized dual-track music; verify navigation and music switching.
+- [ ] Custom Night playable office, threat logic and modifiers await the next requested step; START remains unavailable in this menu-only step.
+
 - [x] Extend the powered exit into a 48,000px vertical, pillar-free escape hallway; latch BFF4 until leaving every radius. All five tasks, jumping through the first exit, full hallway pursuit and final victory verified live; 25 focused tests pass.
 
 - [x] Build “Literally just you but evil”: 30,000px vertical map without crawlspaces, five R×5 boxes, 10-second spawn-point clone, modest chase boost/effects and BFF1–4 synchronized native loops with Ogg padding excluded; 23 tests pass, all five boxes and exit completed live, mobile R taps and chase/death/pause verified.

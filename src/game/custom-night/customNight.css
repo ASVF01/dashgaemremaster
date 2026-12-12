@@ -1,0 +1,33 @@
+.cn-screen { --cn-bg: #111; --cn-pink: #ff0062; --cn-red: #d6002e; --cn-white: #fff; position: fixed; inset: 0; z-index: 90; background: var(--cn-bg); color: var(--cn-white); padding: clamp(8px, 2vw, 28px); font-family: 'Oxanium', monospace; }
+.cn-frame { border: 8px solid var(--cn-pink); height: 100%; max-width: 1250px; margin: auto; display: flex; flex-direction: column; padding: clamp(12px, 2.5vw, 36px); }
+.cn-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cn-header h1 { color: var(--cn-pink); font-size: clamp(16px, 3vw, 34px); letter-spacing: .12em; text-align: center; }
+.cn-screen button { color: var(--cn-pink); cursor: pointer; }
+.cn-screen button:focus-visible, .cn-screen input:focus-visible, .cn-scroll:focus-visible { outline: 2px solid var(--cn-white); outline-offset: 4px; }
+.cn-screen button:disabled { cursor: default; }
+.cn-toolbar { display: flex; justify-content: space-between; font-size: 12px; margin: 24px 0; color: var(--cn-red); }
+.cn-scroll { min-height: 0; flex: 1; overflow-y: auto; scrollbar-color: var(--cn-pink) #000; scrollbar-width: auto; }
+.cn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 3vw, 40px) clamp(10px, 2vw, 28px); padding: 10px 14px 24px 4px; }
+.cn-card { min-width: 0; }
+.cn-card-row { display: flex; align-items: center; gap: clamp(5px, 1vw, 12px); }
+.cn-portrait { flex: 1; min-width: 0; border: clamp(4px, .7vw, 9px) solid #000; background: #000; aspect-ratio: 687 / 589; }
+.cn-portrait img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.cn-off { filter: grayscale(1); opacity: .45; }
+.cn-stepper { width: clamp(22px, 3vw, 38px); flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.cn-stepper input { width: 100%; background: transparent; color: var(--cn-white); text-align: center; font-size: clamp(18px, 3vw, 30px); appearance: textfield; -moz-appearance: textfield; }
+.cn-stepper input::-webkit-inner-spin-button, .cn-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.cn-screen .cn-arrow { width: 100%; height: clamp(27px, 3vw, 38px); background: var(--cn-red); }
+.cn-up { clip-path: polygon(50% 0, 100% 48%, 72% 48%, 72% 100%, 28% 100%, 28% 48%, 0 48%); }
+.cn-down { clip-path: polygon(28% 0, 72% 0, 72% 52%, 100% 52%, 50% 100%, 0 52%, 28% 52%); }
+.cn-arrow:disabled { opacity: .25; }
+.cn-arrow:not(:disabled):hover { background: var(--cn-pink); }
+.cn-card h2 { font-size: clamp(8px, 1.1vw, 13px); line-height: 1.5; text-align: center; margin: 12px 0 0; overflow-wrap: anywhere; }
+.cn-footer { text-align: center; padding-top: 18px; flex-shrink: 0; }
+.cn-footer p { font-size: 12px; margin: 8px 0; }
+.cn-danger { color: var(--cn-red); }
+.cn-screen .cn-start { display: block; width: min(310px, 60%); margin: 14px auto; padding: 24px; border: 8px solid var(--cn-pink); background: #000; color: var(--cn-pink); }
+.cn-music-status { font-size: 10px; color: var(--cn-pink); }
+.cn-unstable { animation: cnJerks 190ms steps(1, end) infinite; }
+@keyframes cnJerks { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-3px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } 85% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) { .cn-unstable { animation: none; } }
+@media (max-width: 640px) { .cn-frame { border-width: 5px; padding: 12px 6px; } .cn-header { gap: 6px; } .cn-header button { font-size: 9px; } .cn-grid { gap: 20px 8px; padding-right: 8px; } .cn-stepper { width: 19px; gap: 4px; } .cn-screen .cn-start { padding: 14px; border-width: 6px; } }
