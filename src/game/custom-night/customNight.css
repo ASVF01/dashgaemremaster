@@ -27,7 +27,7 @@
 .cn-danger { color: var(--cn-red); }
 .cn-screen .cn-start { display: block; width: min(310px, 60%); margin: 14px auto; padding: 24px; border: 8px solid var(--cn-pink); background: #000; color: var(--cn-pink); }
 .cn-music-status { font-size: 10px; color: var(--cn-pink); }
-.cn-unstable { animation: cnJerks 130ms steps(1, end) infinite; }
-@keyframes cnJerks { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-6px); } 35% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(5px); } }
-@media (prefers-reduced-motion: reduce) { .cn-unstable { animation: none; } }
+.cn-stepper input.cn-unstable { animation: cnJerks var(--cn-shake-duration) steps(1, end) infinite; }
+@keyframes cnJerks { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(calc(-1 * var(--cn-shake-distance))); } 35% { transform: translateX(var(--cn-shake-distance)); } 60% { transform: translateX(calc(-.65 * var(--cn-shake-distance))); } 80% { transform: translateX(calc(.8 * var(--cn-shake-distance))); } }
+@media (prefers-reduced-motion: reduce) { .cn-stepper input.cn-unstable { animation: none; } }
 @media (max-width: 640px) { .cn-frame { border-width: 5px; padding: 12px 6px; } .cn-header { gap: 6px; } .cn-header button { font-size: 9px; } .cn-grid { gap: 20px 8px; padding-right: 8px; } .cn-stepper { width: 27px; gap: 4px; } .cn-screen .cn-start { padding: 14px; border-width: 6px; } }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { isBgmMuted, setBgmMuted, subscribeBgmMuted } from '@/game/bgm';
 import { sfx } from '@/game/sfx';
 import { useSettings } from '@/game/settings';
@@ -43,15 +43,21 @@ export default function CustomNightMenu({ levels, onChange, onBack }: { levels: 
             const level = levels[character.id];
             const tier = portraitTier(level);
             const portraits = portraitsFor(character.id);
-            const unstable = level >= 21 && !settings.reduceShake && !settings.reducedFx;
+            const unstable = level >= 5 && !settings.reduceShake && !settings.reducedFx;
+            const shakeRise = Math.max(0, Math.min(1, (level - 5) / 30));
+            const numberStyle = {
+              color: aggressionColor(level),
+              '--cn-shake-distance': `${1 + shakeRise * 3}px`,
+              '--cn-shake-duration': `${360 - shakeRise * 180}ms`,
+            } as CSSProperties;
             return <article className="cn-card" key={character.id} aria-label={character.name}>
               <div className="cn-card-row">
-                <div className={`cn-portrait ${level === 0 ? 'cn-off' : ''} ${unstable ? 'cn-unstable' : ''}`}>
+                <div className={`cn-portrait ${level === 0 ? 'cn-off' : ''}`}>
                   <img src={portraits[tier]} alt={`${character.name} portrait`} draggable={false} data-tier={tier} />
                 </div>
                 <div className="cn-stepper">
                   <button className="cn-arrow cn-up" aria-label={`Increase ${character.name} aggression`} disabled={level === 35} onClick={() => change(character.id, level + 1)} />
-                  <input className={unstable ? 'cn-unstable' : undefined} style={{ color: aggressionColor(level) }} type="number" inputMode="numeric" min={0} max={35} value={String(level).padStart(2, '0')} onFocus={e => e.currentTarget.select()} onChange={e => change(character.id, Number(e.target.value))} aria-label={`${character.name} aggression`} />
+                  <input className={unstable ? 'cn-unstable' : undefined} style={numberStyle} type="number" inputMode="numeric" min={0} max={35} value={String(level).padStart(2, '0')} onFocus={e => e.currentTarget.select()} onChange={e => change(character.id, Number(e.target.value))} aria-label={`${character.name} aggression`} />
                   <button className="cn-arrow cn-down" aria-label={`Decrease ${character.name} aggression`} disabled={level === 0} onClick={() => change(character.id, level - 1)} />
                 </div>
               </div>
