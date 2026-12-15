@@ -3,7 +3,7 @@ import { isBgmMuted, setBgmMuted, subscribeBgmMuted } from '@/game/bgm';
 import { sfx } from '@/game/sfx';
 import { useSettings } from '@/game/settings';
 import { ROSTER, initialAggression, clampAggression, portraitTier, usesEcho, type Aggression, type ThreatId } from './rules';
-import { nicolePortraits, placeholderPortraits } from './portraits';
+import { portraitsFor } from './portraits';
 import { useMenuMusic } from './useMenuMusic';
 import './customNight.css';
 
@@ -32,7 +32,7 @@ export default function CustomNightMenu({ levels, onChange, onBack }: { levels: 
           {ROSTER.map(character => {
             const level = levels[character.id];
             const tier = portraitTier(level);
-            const portraits = character.id === 'nicole' ? nicolePortraits : placeholderPortraits;
+            const portraits = portraitsFor(character.id);
             return <article className="cn-card" key={character.id} aria-label={character.name}>
               <div className="cn-card-row">
                 <div className={`cn-portrait ${level === 0 ? 'cn-off' : ''} ${level >= 21 && !settings.reduceShake && !settings.reducedFx ? 'cn-unstable' : ''}`}>

@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Add Custom Night SPHLS sub-tab, four-column scrolling roster, supplied portrait stages, 0–35 controls (neutral portraits from 6) and synchronized dual-track music; verify navigation and music switching.
+- [x] Add Custom Night SPHLS sub-tab, four-column scrolling roster, supplied portrait stages, 0–35 controls (neutral portraits from 6) and synchronized dual-track music; navigation, music switching and all four main threats’ portrait stages verified.
 - [ ] Custom Night playable office, threat logic and modifiers await the next requested step; START remains unavailable in this menu-only step.
 
 - [x] Extend the powered exit into a 48,000px vertical, pillar-free escape hallway; latch BFF4 until leaving every radius. All five tasks, jumping through the first exit, full hallway pursuit and final victory verified live; 25 focused tests pass.
