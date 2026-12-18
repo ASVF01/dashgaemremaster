@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { setBgmMuted, isBgmMuted } from "@/game/bgm";
+import { MENU_PLAYLIST } from '@/game/menuPlaylist';
 import bgmJustRunBro from "@/assets/audio/bgm_just_run_bro_ts.wav";
 import bgmMenu from "@/assets/audio/bgm_menu.mp3";
 import bgmChampionPlay from "@/assets/audio/bgm_champion_play.mp3";
@@ -27,6 +28,7 @@ const TRACKS: Track[] = [
   { id: "duel2",    title: "Champion Duel II (chase)",  src: bgmChampionDuel2 },
   { id: "jrb",      title: "Just Run Bro",              src: bgmJustRunBro },
   { id: "map1",     title: "Map 1 (speed test)",        src: bgmMap1 },
+  ...MENU_PLAYLIST.filter(track => track.id !== 'map1'),
   { id: "starman",  title: "Starman",                   src: bgmStarman },
   { id: "somsom",   title: "A Lil Som Som",             src: bgmSomSom },
   { id: "map5",    title: "Map 5 (character select)",  src: bgmMap5 },

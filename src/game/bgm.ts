@@ -3,7 +3,7 @@
 // source nodes with an equal-power crossfade at the loop point so there's
 // no click/gap on loop.
 import bgmJustRunBro from "@/assets/audio/bgm_just_run_bro_ts.wav";
-import bgmMenu from "@/assets/audio/bgm_menu.mp3";
+import { MENU_PLAYLIST, MenuRotation } from '@/game/menuPlaylist';
 import bgmChampionPlay from "@/assets/audio/bgm_champion_play.mp3";
 import bgmChampionDuel2 from "@/assets/audio/bgm_champion_duel2.mp3";
 import bgmChaseWind from "@/assets/audio/Flying_Lights_of_the_Wind.ogg";
@@ -104,6 +104,12 @@ type Playing = {
 
 let playing: Playing | null = null;
 let playRequestId = 0;
+let menuRotation: MenuRotation | null = null;
+
+function stopMenuRotation(fade = 0) {
+  menuRotation?.stop(fade);
+  menuRotation = null;
+}
 
 // THE CHASE keeps its main track when INVBOI activates. The INVBOI theme is
 // mixed underneath as a deliberately quiet, bit-crushed secondary layer.
@@ -170,10 +176,10 @@ async function loadBuffer(src: string): Promise<AudioBuffer> {
     const arr = await res.arrayBuffer();
     const buf = await c.decodeAudioData(arr);
     bufferCache.set(src, buf);
-    decodingCache.delete(src);
     return buf;
   })();
   decodingCache.set(src, p);
+  p.then(() => decodingCache.delete(src), () => decodingCache.delete(src));
   return p;
 }
 
@@ -293,6 +299,7 @@ function fadeOutCurrent(c: AudioContext, dur: number, startAt: number) {
 }
 
 function playSrc(src: string, restart = false) {
+  stopMenuRotation();
   // Already playing this track? leave it alone.
   if (!restart && playing && playing.src === src && !playing.stopped) {
     resetLevelEndFx();
@@ -398,8 +405,13 @@ export function isSameTrackAs(levelId: LevelId): boolean {
 }
 
 export function playMenuBgm() {
-  loadBuffer(bgmMenu).catch(() => { /* ignore */ });
-  playSrc(bgmMenu);
+  if (menuRotation) return;
+  stopBgm();
+  resetLevelEndFx();
+  const c = ac();
+  if (!c || !masterGain) return;
+  menuRotation = new MenuRotation(c, masterGain, MENU_PLAYLIST, loadBuffer);
+  menuRotation.start();
 }
 
 // THE CHASE tutorial popup theme ("BP") — plays while the intro card is up,
@@ -467,8 +479,8 @@ export function playMayhemMainBgm() {
 // Like playMenuBgm but ramps the master gain from 0 → target over `fadeMs`.
 // Used for the intro card so the music swells in as the card fades out.
 export function playMenuBgmFadeIn(fadeMs = 800) {
-  loadBuffer(bgmMenu).catch(() => { /* ignore */ });
-  playSrc(bgmMenu);
+  if (menuRotation) return;
+  playMenuBgm();
   const c = ac();
   if (!c || !masterGain) return;
   const now = c.currentTime;
@@ -615,6 +627,7 @@ export function getSomSomElapsed(): number | null {
 
 export function stopBgm(fade = 0) {
   playRequestId++;
+  stopMenuRotation(fade);
   stopChaseInvboiLayer();
   if (!playing) return;
   const c = ac();
