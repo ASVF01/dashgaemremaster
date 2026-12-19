@@ -843,9 +843,7 @@ const Index = () => {
               </div>
             </div>
           )}
-          {screen === "playing" && levelId === "tutorial" && marathonStep == null && !invboiIntroOpen && !chaseIntroOpen && (
-            <TutorialPrompt progress={hud.progress} alt={isAltSelected} />
-          )}
+
           {screen === "playing" && marathonStep != null && !invboiIntroOpen && !chaseIntroOpen && (
             <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20">
               <div className="scribble-border bg-paper px-4 py-1.5 -rotate-1 flex items-center gap-3">
@@ -1086,58 +1084,6 @@ function fmtMarathon(ms: number): string {
   const sec = totalSec % 60;
   const min = Math.floor(totalSec / 60);
   return `${min}:${sec.toString().padStart(2, "0")}.${cs.toString().padStart(2, "0")}`;
-}
-
-// On-screen tutorial prompts. Driven by hud.progress (0..1) so each
-// section of the tutorial level shows its own framed step. Lives at the
-// top of the canvas so it doesn't cover the action.
-const TUTORIAL_STEPS: { from: number; title: string; body: string; key?: string }[] = [
-  { from: 0.00, title: "STEP 1 — RUN",        body: "press ← → (or A / D) to move. keep heading right →", key: "→ / D" },
-  { from: 0.12, title: "STEP 2 — JUMP",       body: "press Z to JUMP. hold longer = jump higher. climb the stairs!", key: "Z" },
-  { from: 0.22, title: "STEP 3 — SLIDE",      body: "hold C to SLIDE under low ceilings. keeps your speed.", key: "C" },
-  { from: 0.34, title: "STEP 4 — STOMP",      body: "jump on enemies' heads to STOMP them. don't touch their sides!", key: "Z → land" },
-  { from: 0.46, title: "STEP 5 — PARRY",      body: "press X as a bullet hits you to PARRY it back at the shooter.", key: "X" },
-  { from: 0.58, title: "STEP 6 — DIVE",       body: "while in the air, hold C to DIVE down fast and cross gaps.", key: "C in air" },
-  { from: 0.68, title: "STEP 7 — SUPER DASH", body: "build speed, then HOLD V. the longer you hold, the faster you fly.", key: "hold V" },
-  { from: 0.82, title: "STEP 8 — COMBO IT",   body: "mix everything: run, slide, parry, dash. trust your scribble.", key: "all of it" },
-  { from: 0.92, title: "FINAL — REACH THE FLAG", body: "you got this bro. go go go →", key: "→" },
-];
-
-const ALT_TUTORIAL_STEPS: { from: number; title: string; body: string; key?: string }[] = [
-  { from: 0.00, title: "THE ALTERNATE — RUN",     body: "you move a little faster than the player. get used to the pep in your step.", key: "→ / D" },
-  { from: 0.12, title: "SAME JUMP, HARDER LIFE",  body: "one hit and you're SHATTERED. don't get cocky.", key: "Z" },
-  { from: 0.22, title: "SLIDE — UNCHANGED",       body: "still slides. still fast under low ceilings.", key: "C" },
-  { from: 0.34, title: "STOMP — UNCHANGED",       body: "heads still work. use them if you can't punch.", key: "Z → land" },
-  { from: 0.46, title: "PARRY — TIGHTER",         body: "your parry window is a hair shorter. read the shot earlier.", key: "X" },
-  { from: 0.58, title: "DASH — FARTHER",          body: "your dash covers way more ground. abuse it.", key: "V" },
-  { from: 0.68, title: "★ NEW — CHARGED PUNCH ★", body: "TAP B for a quick jab. HOLD B for 3s: red lines gather, camera shakes, then zoom — release the LUNGE PUNCH. you're invincible during the aim + fire.", key: "B (hold)" },
-  { from: 0.82, title: "PUNCH ANYTHING",          body: "hit enemies with the punch to fling them across the map. held punches kill on contact.", key: "B" },
-  { from: 0.92, title: "FINAL — REACH THE FLAG",  body: "one life, one shot. don't die. →", key: "→" },
-];
-
-function TutorialPrompt({ progress, alt = false }: { progress: number; alt?: boolean }) {
-  const steps = alt ? ALT_TUTORIAL_STEPS : TUTORIAL_STEPS;
-  const step = steps.slice().reverse().find((s) => progress >= s.from) ?? steps[0];
-  return (
-    <div className="pointer-events-none absolute top-24 sm:top-32 left-1/2 -translate-x-1/2 z-20 w-[min(92%,640px)]">
-      <div className="scribble-border bg-paper/95 px-5 py-3 -rotate-1 text-center">
-        <div className="font-marker text-xl md:text-2xl text-[hsl(var(--accent))] tracking-wide">
-          {step.title}
-        </div>
-        <div className="font-scribble text-base md:text-lg text-ink mt-1">
-          {step.body}
-        </div>
-        {step.key && (
-          <div className="mt-2 inline-flex items-center gap-2">
-            <span className="font-marker text-xs text-ink/60">KEY</span>
-            <span className="scribble-border bg-paper px-2 py-0.5 font-marker text-sm text-ink">
-              {step.key}
-            </span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
 }
 
 function Overlay({ children }: { children: React.ReactNode }) {

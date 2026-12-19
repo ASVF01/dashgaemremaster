@@ -1,3 +1,5 @@
+import { lessonAt, lessonBeat, TUTORIAL_LESSONS } from "./tutorialRules";
+import { keyLabel } from "./keybinds";
 import { drawSaiyanAura, usesSaiyanAura } from "./saiyanAura";
 import { ssjPhase, ssjZoom, ssjShakeX, ssjExpired, SSJ_CHARGE, SSJ_DURATION } from "./ssjRules";
 import { ssjAudio } from "./ssjAudio";
@@ -18,7 +20,7 @@ import { isPressed, matchesAction, getLiveBinds } from "@/game/keybinds";
 import { sfx, unlockAudio, setCelestialMode, setThunderMode, setMetalMode, setWoodMode, setGrassMode } from "@/game/sfx";
 import { collectHeart } from "@/game/secretHearts";
 
-import { playBgmFor, stopBgm, pauseBgm, resumeBgm, bgmLevelEnd, playStarmanBgm, playChaseStarmanLayer, stopStarmanLayer, getStarmanElapsed, playSomSomBgm, playSsjBgm, getSomSomElapsed } from "@/game/bgm";
+import { setTutorialMix, playBgmFor, stopBgm, pauseBgm, resumeBgm, bgmLevelEnd, playStarmanBgm, playChaseStarmanLayer, stopStarmanLayer, getStarmanElapsed, playSomSomBgm, playSsjBgm, getSomSomElapsed } from "@/game/bgm";
 import weSfxUrl from "@/assets/audio/impact_aura_charge.ogg";
 import { getSettings } from "@/game/settings";
 import { gameplayZoom, clampCamera } from "@/game/viewportRules";
@@ -530,6 +532,8 @@ function nearbyNpc(r: GameRefs) {
 
 export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, onNpcInteract, onBossIntroComplete, receptionistWaveKey = 0, goalLocked = false, paused, keepAudio = false, startAsInvboi = false, fullscreen = false, resetKey, levelId = "scribble-1" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const tutorialRef = useRef({ seen: new Set<number>(), active: -1, elapsed: 0 });
+  const [tutorialLabel, setTutorialLabel] = useState(-1);
   const deathTimeoutRef = useRef<number | null>(null);
   const refs = useRef<GameRefs | null>(null);
   const keysRef = useRef<Keys>({});
@@ -623,6 +627,8 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
 
   // init / reset
   useEffect(() => {
+    tutorialRef.current = { seen: new Set<number>(), active: -1, elapsed: 0 };
+    setTutorialLabel(-1);
     const level = buildLevel(levelId, { marathon: startAsInvboi });
     refs.current = {
       level,
@@ -688,8 +694,8 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
       chaserHitWasInvboi: false,
       receptionistWaveStart: null,
       cameraX: 0,
-      cameraY: 0,
-      cameraZoom: 1,
+      cameraY: levelId === "tutorial" ? clampCamera(level.spawn.y - size.h / gameplayZoom(size.h, false) * 0.6, level.height, size.h / gameplayZoom(size.h, false), 0.6) : 0,
+      cameraZoom: levelId === "tutorial" ? gameplayZoom(size.h, false) : 1,
       shake: 0,
       freezeFrames: 0,
       deathFxT: 0,
@@ -819,6 +825,10 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
     };
     const down = (e: KeyboardEvent) => {
       keysRef.current[e.code] = true;
+      if (pausedRef.current || (levelIdRef.current === "tutorial" && tutorialRef.current.active >= 0)) {
+        if (matchesAction(e.code, "jump") || matchesAction(e.code, "slide")) e.preventDefault();
+        return;
+      }
       if (e.code === "KeyR" && refs.current?.evilChase) {
         e.preventDefault();
         const r = refs.current;
@@ -1057,7 +1067,28 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
       const r = refs.current;
       const c = canvasRef.current;
       if (!r || !c) return;
-      const dt = Math.min(0.033, (t - last) / 1000);
+      const realDt = Math.min(0.033, (t - last) / 1000);
+      let dt = realDt;
+      const tutorial = tutorialRef.current;
+      if (levelIdRef.current === "tutorial" && !marathonRef.current && !paused && !r.finished && r.player.alive) {
+        if (tutorial.active < 0) {
+          const next = lessonAt(r.player.x, tutorial.seen);
+          if (next >= 0) {
+            for (let i = 0; i <= next; i++) tutorial.seen.add(i);
+            tutorial.active = next; tutorial.elapsed = 0; setTutorialLabel(next);
+          }
+        }
+        if (tutorial.active >= 0) {
+          tutorial.elapsed += realDt;
+          const beat = lessonBeat(tutorial.elapsed);
+          dt *= beat.scale;
+          // Lesson time is not counted as active run time.
+          r.startedAt += (realDt - dt) * 1000;
+          setTutorialMix(beat.mix);
+          if (beat.done) { tutorial.active = -1; setTutorialLabel(-1); setTutorialMix(0); }
+        }
+      }
+      c.dataset.tutorialPhase = tutorial.active < 0 ? "running" : dt === 0 ? "frozen" : "transition";
       last = t;
       // The chase OST stays silent until the player steps inside the outer
       // radius; the band latch keeps it alive until they fully escape.
@@ -1078,10 +1109,10 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
         } else {
           // The entrance is a cutscene: physics may settle the player onto the
           // floor, but keyboard/touch movement cannot interrupt the camera pan.
-          update(r, dt, r.boss?.phase === "intro" ? {} : keysRef.current);
+          if (dt > 0) update(r, dt, r.boss?.phase === "intro" || tutorial.active >= 0 ? {} : keysRef.current);
         }
       }
-      sfx.stoneScrape(r.player.onGround, r.player.vx, r.player.sliding, !paused && !r.finished && r.player.alive && r.freezeTime <= 0 && r.boss?.phase !== "intro");
+      sfx.stoneScrape(r.player.onGround, r.player.vx, r.player.sliding, !paused && !r.finished && r.player.alive && r.freezeTime <= 0 && tutorial.active < 0 && r.boss?.phase !== "intro");
       if (!paused && !r.player.alive && r.deathFxT > 0) {
         // Player is dead but the death FX is still playing: keep particles,
         // camera shake and the freeze counter ticking so the explosion animates.
@@ -1100,6 +1131,28 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
       if (paused && t - lastPausedRender < 250) return;
       if (paused) lastPausedRender = t;
       render(c, r, size.w, size.h);
+      if (tutorial.active >= 0 && r.player.alive && !r.finished) {
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          const lesson = TUTORIAL_LESSONS[tutorial.active];
+          const target = lesson as { tx?: number; ty?: number };
+          const px = (r.player.x + r.player.w/2 - Math.floor(r.cameraX)) * r.cameraZoom;
+          const py = (r.player.y + r.player.h/2 - Math.floor(r.cameraY)) * r.cameraZoom;
+          let x = target.tx === undefined ? px : (target.tx - Math.floor(r.cameraX)) * r.cameraZoom;
+          let y = target.ty === undefined ? py : (target.ty - Math.floor(r.cameraY)) * r.cameraZoom;
+          // If a fast approach leaves the target outside view, highlight the player instead.
+          if (x < 40 || x > size.w-40 || y < 40 || y > size.h-40) { x = px; y = py; }
+          const iris = lessonBeat(tutorial.elapsed).iris;
+          const radius = 85 + Math.hypot(size.w, size.h) * (1-iris);
+          ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+          ctx.beginPath(); ctx.rect(0,0,size.w,size.h); ctx.arc(x,y,radius,0,Math.PI*2,true);
+          ctx.fillStyle = "rgba(10,8,13,0.88)"; ctx.fill("evenodd");
+          ctx.strokeStyle = "#f5234c"; ctx.lineWidth = 4;
+          ctx.beginPath();
+          for(let i=0;i<=70;i++) { const angle=i/70*Math.PI*2; const rr=radius+Math.sin(i*2.7)*2; const xx=x+Math.cos(angle)*rr, yy=y+Math.sin(angle)*rr; if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy); }
+          ctx.closePath(); ctx.stroke(); ctx.restore();
+        }
+      }
 
       // HUD
       if (t - lastHud >= 100 || r.finished || !r.player.alive) {
@@ -1200,11 +1253,20 @@ export default function GameCanvas({ onHud, onFinish, onDeath, onInvboiPickup, o
     <div className="relative mx-auto" style={{ width: size.dw, height: size.dh }}>
       <canvas
         ref={canvasRef}
+        aria-label="Platformer gameplay"
         width={size.w}
         height={size.h}
         className={fullscreen ? "block bg-paper" : "block scribble-border bg-paper"}
         style={{ width: size.dw, height: size.dh, imageRendering: "pixelated" }}
       />
+      {levelId === "tutorial" && !startAsInvboi && tutorialLabel >= 0 && !paused && (
+        <div role="status" data-testid="tutorial-lesson" className="pointer-events-none absolute inset-x-0 top-[18%] text-center px-5 text-white">
+          <div className="font-marker text-3xl sm:text-5xl -rotate-2" style={{ textShadow: "3px 3px 0 #000" }}>{TUTORIAL_LESSONS[tutorialLabel].title}</div>
+          <div className="font-scribble text-xl sm:text-3xl mt-4" style={{ textShadow: "2px 2px 0 #000" }}>{TUTORIAL_LESSONS[tutorialLabel].body.replace(/\{(left|right|jump|slide|parry|dash)\}/g, (_, action) => keyLabel(getLiveBinds()[action][0]))}</div>
+          {getSelectedCharacter() === "x3mode" && <div className="font-scribble text-lg mt-2">The Alternate: one hit shatters you. Tap B to jab; hold B for a charged punch.</div>}
+          <div className="font-marker text-sm mt-5">RESUMES AUTOMATICALLY · ESC TO EXIT</div>
+        </div>
+      )}
     </div>
   );
 

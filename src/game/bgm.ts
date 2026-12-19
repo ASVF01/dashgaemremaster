@@ -7,6 +7,8 @@ import { MENU_PLAYLIST, MenuRotation } from '@/game/menuPlaylist';
 import bgmChampionPlay from "@/assets/audio/bgm_champion_play.mp3";
 import bgmChampionDuel2 from "@/assets/audio/bgm_champion_duel2.mp3";
 import bgmChaseWind from "@/assets/audio/Flying_Lights_of_the_Wind.ogg";
+import { TutorialAudio } from "./tutorialAudio";
+import tutorialSpotlight from "@/assets/audio/tutorial-spotlight.m4a.asset.json";
 import bgmTutorial from "@/assets/audio/bgm_tutorial.mp3";
 import bgmStarman from "@/assets/audio/bgm_starman.mp3";
 import bgmMarathonStarman from "@/assets/audio/bgm_marathon_starman.mp3";
@@ -105,6 +107,10 @@ type Playing = {
 let playing: Playing | null = null;
 let playRequestId = 0;
 let menuRotation: MenuRotation | null = null;
+let tutorialAudio: TutorialAudio | null = null;
+let tutorialRequested = false;
+let tutorialMix = 0;
+export function setTutorialMix(value: number) { tutorialMix = value; tutorialAudio?.mix(value); }
 
 function stopMenuRotation(fade = 0) {
   menuRotation?.stop(fade);
@@ -299,6 +305,7 @@ function fadeOutCurrent(c: AudioContext, dur: number, startAt: number) {
 }
 
 function playSrc(src: string, restart = false) {
+  tutorialAudio?.stop(); tutorialAudio = null; tutorialRequested = false;
   stopMenuRotation();
   // Already playing this track? leave it alone.
   if (!restart && playing && playing.src === src && !playing.stopped) {
@@ -377,6 +384,19 @@ function playSrc(src: string, restart = false) {
 }
 
 export function playBgmFor(levelId: LevelId, restart = false) {
+  if (levelId === "tutorial") {
+    if (tutorialRequested && !restart) return;
+    stopBgm(); tutorialRequested = true;
+    const request = playRequestId;
+    const c = ac();
+    if (!c) return;
+    Promise.all([loadBuffer(bgmTutorial), loadBuffer(tutorialSpotlight.url).catch(() => null)]).then(([normal, alternate]) => {
+      if (request !== playRequestId || !masterGain) return;
+      tutorialAudio = new TutorialAudio(c, masterGain, alternate ? [normal, alternate] : [normal]);
+      tutorialAudio.mix(alternate ? tutorialMix : 0);
+    }).catch(() => { tutorialRequested = false; });
+    return;
+  }
   const src = TRACKS[levelId];
   if (!src) {
     stopBgm();
@@ -393,6 +413,7 @@ export function preloadBgmFor(levelId: LevelId): Promise<void> {
   const src = TRACKS[levelId];
   if (!src) return Promise.resolve();
   ac(); // ensure ctx exists for decoding
+  if (levelId === "tutorial") return Promise.all([loadBuffer(src), loadBuffer(tutorialSpotlight.url).catch(() => null)]).then(() => undefined).catch(() => undefined);
   return loadBuffer(src).then(() => undefined).catch(() => undefined);
 }
 
@@ -627,6 +648,7 @@ export function getSomSomElapsed(): number | null {
 
 export function stopBgm(fade = 0) {
   playRequestId++;
+  tutorialAudio?.stop(); tutorialAudio = null; tutorialRequested = false; tutorialMix = 0;
   stopMenuRotation(fade);
   stopChaseInvboiLayer();
   if (!playing) return;

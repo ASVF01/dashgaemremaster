@@ -352,84 +352,41 @@ function buildSpeedTest(): Level {
 // rendered as on-screen overlays by Index.tsx, driven by hud.progress so
 // each mechanic gets its own framed step.
 function buildTutorial(): Level {
-  const W = 9200;
-  const H = 720;
-  const groundY = H - 80;
-
+  const W = 9200, H = 1900;
   const platforms: Platform[] = [
-    // --- part 1: warm-up run lane ---
-    { x: 0,    y: groundY, w: 1100, h: 80, kind: "ground" },
-    // --- part 2: jump-up staircase ---
-    { x: 1200, y: groundY, w: 900,  h: 80, kind: "ground" },
-    { x: 1400, y: groundY - 120, w: 140, h: 22, kind: "block" },
-    { x: 1600, y: groundY - 220, w: 140, h: 22, kind: "block" },
-    { x: 1800, y: groundY - 320, w: 140, h: 22, kind: "block" },
-    // --- part 3: slide-under low ceilings ---
-    { x: 2200, y: groundY, w: 1100, h: 80, kind: "ground" },
-    { x: 2300, y: groundY - 90,  w: 380, h: 30, kind: "block" },
-    { x: 2800, y: groundY - 90,  w: 380, h: 30, kind: "block" },
-    // --- part 4: stomp grunts ---
-    { x: 3400, y: groundY, w: 1000, h: 80, kind: "ground" },
-    { x: 3700, y: groundY - 200, w: 160, h: 22, kind: "block" },
-    { x: 3950, y: groundY - 280, w: 160, h: 22, kind: "block" },
-    { x: 4200, y: groundY - 220, w: 180, h: 22, kind: "block" },
-    // --- part 5: parry training ---
-    { x: 4500, y: groundY, w: 900, h: 80, kind: "ground" },
-    { x: 4700, y: groundY - 220, w: 200, h: 22, kind: "block" },
-    // --- part 6: dive across pit ---
-    { x: 5500, y: groundY, w: 800, h: 80, kind: "ground" },
-    { x: 5600, y: groundY - 260, w: 200, h: 22, kind: "block" },
-    { x: 5850, y: groundY - 320, w: 160, h: 22, kind: "block" },
-    { x: 6100, y: groundY - 200, w: 180, h: 22, kind: "block" },
-    // --- part 7: super-dash hallway ---
-    { x: 6400, y: groundY, w: 1100, h: 80, kind: "ground" },
-    { x: 6700, y: groundY - 180, w: 240, h: 22, kind: "block" },
-    { x: 7050, y: groundY - 260, w: 220, h: 22, kind: "block" },
-    { x: 7380, y: groundY - 200, w: 200, h: 22, kind: "block" },
-    // --- part 8: combo lane ---
-    { x: 7600, y: groundY, w: 800, h: 80, kind: "ground" },
-    { x: 7700, y: groundY - 90, w: 280, h: 30, kind: "block" }, // slide
-    // --- part 9: finale ---
-    { x: 8500, y: groundY, w: 700, h: 80, kind: "ground" },
-    { x: 8700, y: groundY - 240, w: 220, h: 22, kind: "block" },
-    { x: 9000, y: groundY - 320, w: 180, h: 22, kind: "block" },
+    { x: 0, y: 1740, w: 1100, h: 160, kind: "ground" },
+    // Mandatory climb: wide steps, 110px rises, no jump requires a dash.
+    ...Array.from({ length: 5 }, (_, i) => ({ x: 1100 + i * 220, y: 1630 - i * 110, w: 220, h: 1900 - (1630 - i * 110), kind: "ground" as const })),
+    { x: 2200, y: 1300, w: 1100, h: 600, kind: "ground" },
+    { x: 2360, y: 1234, w: 320, h: 30, kind: "block" },
+    { x: 2830, y: 1234, w: 300, h: 30, kind: "block" },
+    { x: 3300, y: 1300, w: 1000, h: 600, kind: "ground" },
+    { x: 3610, y: 1190, w: 180, h: 22, kind: "block" },
+    { x: 3880, y: 1080, w: 190, h: 22, kind: "block" },
+    { x: 4300, y: 1190, w: 1100, h: 710, kind: "ground" },
+    { x: 5400, y: 1300, w: 320, h: 600, kind: "ground" },
+    { x: 5720, y: 1410, w: 300, h: 490, kind: "ground" },
+    { x: 6020, y: 1520, w: 380, h: 380, kind: "ground" },
+    { x: 6400, y: 1520, w: 1200, h: 380, kind: "ground" },
+    { x: 6780, y: 1410, w: 220, h: 22, kind: "block" },
+    { x: 7100, y: 1300, w: 220, h: 22, kind: "block" },
+    { x: 7600, y: 1410, w: 900, h: 490, kind: "ground" },
+    { x: 7730, y: 1344, w: 250, h: 30, kind: "block" },
+    { x: 8500, y: 1300, w: 230, h: 600, kind: "ground" },
+    { x: 8730, y: 1190, w: 230, h: 710, kind: "ground" },
+    { x: 8960, y: 1080, w: 240, h: 820, kind: "ground" },
   ];
-
-  const hazards: Hazard[] = [
-    { x: 1100, y: groundY - 18, w: 100, h: 18 }, // pit before jumps
-    { x: 2100, y: groundY - 18, w: 100, h: 18 }, // pit before slide
-    { x: 3300, y: groundY - 18, w: 100, h: 18 }, // pit before stomp
-    { x: 4400, y: groundY - 18, w: 100, h: 18 }, // pit before parry
-    { x: 5400, y: groundY - 18, w: 100, h: 18 }, // pit before dive
-    { x: 6300, y: groundY - 18, w: 100, h: 18 }, // pit before dash
-    { x: 7500, y: groundY - 18, w: 100, h: 18 }, // pit before combo
-    { x: 8400, y: groundY - 18, w: 100, h: 18 }, // pit before finale
-  ];
-
   const enemies: Enemy[] = [
-    // stomp section: two grunts
-    { x: 3700, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "grunt" },
-    { x: 4100, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "grunt" },
-    // parry section: two shooters at different cadences
-    { x: 4900, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 1.6 },
-    { x: 5250, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 1.4 },
-    // combo lane: grunt + shooter
-    { x: 7800, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "grunt" },
-    { x: 8200, y: groundY - 50, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 1.4 },
+    { x: 3520, y: 1250, w: 32, h: 50, vx: 0, alive: true, kind: "grunt" },
+    { x: 4120, y: 1250, w: 32, h: 50, vx: 0, alive: true, kind: "grunt" },
+    { x: 4700, y: 1140, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 2 },
+    { x: 5120, y: 1140, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 2.5 },
+    { x: 8150, y: 1360, w: 32, h: 50, vx: 0, alive: true, kind: "shooter", shootTimer: 2 },
   ];
+  return { width: W, height: H, spawn: { x: 80, y: 1660 },
+    goal: { x: 9080, y: 960, w: 50, h: 120 }, platforms, hazards: [], enemies,
+    pickups: platforms.filter(p => p.kind === "ground").map(p => ({ x: p.x + p.w / 2, y: p.y - 100, collected: false })), signs: [] };
 
-  const pickups: Pickup[] = [];
-  for (let i = 0; i < 20; i++) {
-    pickups.push({ x: 350 + i * 420, y: groundY - 160 - (i % 3) * 60, collected: false });
-  }
-
-  return {
-    width: W, height: H,
-    spawn: { x: 80, y: groundY - 80 },
-    goal: { x: W - 120, y: groundY - 120, w: 50, h: 120 },
-    platforms, hazards, enemies, pickups,
-    signs: [],
-  };
 }
 
 // ---------- LEVEL 1 (the original) ----------

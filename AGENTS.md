@@ -40,3 +40,5 @@
 - Custom Night setup lives in isolated `game/custom-night` modules with pure aggression/portrait/music-gain rules; MainMenu owns session selection, preserving campaign nights. Its audio owner starts both stems on one clock and common loop interval, switches gains only, follows shared mute/volume and disposes on exit to prevent layering.
 - Custom Night number shake uses level-driven CSS variables scoped to the aggression input, keeping portraits and controls still while respecting reduced-motion and effects settings.
 - Main menu rotation uses an isolated native audio-clock scheduler and shared playlist for the BGM player; schedule two full plays per track and dispose current and queued sources before game-mode audio takes over.
+
+- Tutorial lessons use isolated real-time cinematic rules and a shared-context dual-stem audio owner; scale only gameplay time, reset lesson history each attempt and dispose both synchronized sources on soundtrack changes.

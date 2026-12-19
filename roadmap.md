@@ -102,3 +102,5 @@
 - [x] Manager's Office: edge-scroll look that holds its angle, desks as free-standing 3D layers, background cut from between desk legs, A door / G look right + terminal / hold Z flashlight, one vent jolt per crawl footstep.
 
 - [x] Replace main menu loop with Map 1-first, two-play shuffled OST rotation; five supplied tracks play in the BGM player, accelerated preview checks verify rotation/navigation/mute/mode cleanup, and eight focused playlist tests pass.
+
+- [ ] Overhaul tutorial with an elevated course, timed circular spotlights every run, synchronized supplied music and ESC exit; verify timing, route and audio cleanup.
