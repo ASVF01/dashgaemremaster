@@ -385,6 +385,7 @@ function playSrc(src: string, restart = false) {
 
 export function playBgmFor(levelId: LevelId, restart = false) {
   if (levelId === "tutorial") {
+    resetLevelEndFx();
     if (tutorialRequested && !restart) return;
     stopBgm(); tutorialRequested = true;
     const request = playRequestId;

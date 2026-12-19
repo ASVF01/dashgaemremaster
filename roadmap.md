@@ -103,4 +103,4 @@
 
 - [x] Replace main menu loop with Map 1-first, two-play shuffled OST rotation; five supplied tracks play in the BGM player, accelerated preview checks verify rotation/navigation/mute/mode cleanup, and eight focused playlist tests pass.
 
-- [ ] Overhaul tutorial with an elevated course, timed circular spotlights every run, synchronized supplied music and ESC exit; verify timing, route and audio cleanup.
+- [x] Overhaul tutorial with an elevated course and timed circular spotlights every run; full route completed alive, nine lessons, replay, ESC exit, real synchronized music/cleanup and landscape mobile verified. All 239 tests pass.
